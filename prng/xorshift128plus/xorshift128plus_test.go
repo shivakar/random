@@ -9,7 +9,6 @@ import (
 
 	"github.com/shivakar/random/prng/internal/prngtest"
 	"github.com/shivakar/random/prng/xorshift128plus"
-	"github.com/stretchr/testify/assert"
 )
 
 var datadir = filepath.Join("..", "..", "data", "xorshift128plus")
@@ -22,21 +21,21 @@ func TestMain(m *testing.M) {
 }
 
 func Test_Xorshift128Plus_GetSetSeed(t *testing.T) {
-	assert := assert.New(t)
-
 	seeds := []uint64{1, 5, 10, 1024, 200000}
 	r := xorshift128plus.New(0)
 	for _, seed := range seeds {
 		r.Seed(seed)
-		assert.Equal(seed, r.GetSeed())
+		if want, got := seed, r.GetSeed(); got != want {
+			t.Errorf("GetSeed() = %v, want %v", got, want)
+		}
 	}
 	r.Seed(0)
-	assert.NotEqual(0, r.GetSeed())
+	if r.GetSeed() == 0 {
+		t.Error("Seed(0) left the seed at 0")
+	}
 }
 
 func Test_Xorshift128Plus_GetSetState(t *testing.T) {
-	assert := assert.New(t)
-
 	// Checking seed remains same after getting and setting
 	// states
 	seeds := []uint64{1, 5, 10, 1024}
@@ -48,7 +47,9 @@ func Test_Xorshift128Plus_GetSetState(t *testing.T) {
 	for i, state := range states {
 		r := xorshift128plus.New(0)
 		r.SetState(state)
-		assert.Equal(seeds[i], r.GetSeed())
+		if want, got := seeds[i], r.GetSeed(); got != want {
+			t.Errorf("GetSeed() = %v, want %v", got, want)
+		}
 	}
 
 	// Checking that the streams remain same after getting and setting states
@@ -62,23 +63,29 @@ func Test_Xorshift128Plus_GetSetState(t *testing.T) {
 		_ = r1.Uint64()
 		_ = r2.Uint64()
 	}
-	assert.Equal(r1.Uint64(), r2.Uint64())
-	assert.Equal(r1.Float64(), r2.Float64())
-	assert.Equal(r1.Float64OO(), r2.Float64OO())
+	if want, got := r1.Uint64(), r2.Uint64(); got != want {
+		t.Errorf("after SetState: Uint64() = %v, want %v", got, want)
+	}
+	if want, got := r1.Float64(), r2.Float64(); got != want {
+		t.Errorf("after SetState: Float64() = %v, want %v", got, want)
+	}
+	if want, got := r1.Float64OO(), r2.Float64OO(); got != want {
+		t.Errorf("after SetState: Float64OO() = %v, want %v", got, want)
+	}
 
 	// Checking cases where SetState should panic
-	assert.Panics(func() {
+	prngtest.Panics(t, func() {
 		r1 := xorshift128plus.New(0)
 		r1.SetState([]byte("Hello"))
 	})
-	assert.Panics(func() {
+	prngtest.Panics(t, func() {
 		r1 := xorshift128plus.New(0)
 		r1.SetState(nil)
 	})
 
 	buf := new(bytes.Buffer)
 	_ = binary.Write(buf, binary.LittleEndian, []byte("xorshift128plust"))
-	assert.Panics(func() {
+	prngtest.Panics(t, func() {
 		r1 := xorshift128plus.New(0)
 		r1.SetState(buf.Bytes())
 	})
@@ -86,7 +93,7 @@ func Test_Xorshift128Plus_GetSetState(t *testing.T) {
 	_ = binary.Write(buf, binary.LittleEndian, []byte("xorshift128plus"))
 	_ = binary.Write(buf, binary.LittleEndian, uint64(10))
 	_ = binary.Write(buf, binary.LittleEndian, []byte("h"))
-	assert.Panics(func() {
+	prngtest.Panics(t, func() {
 		r1 := xorshift128plus.New(0)
 		r1.SetState(buf.Bytes())
 	})
@@ -95,7 +102,7 @@ func Test_Xorshift128Plus_GetSetState(t *testing.T) {
 	_ = binary.Write(buf, binary.LittleEndian, uint64(10))
 	_ = binary.Write(buf, binary.LittleEndian, uint64(10))
 	_ = binary.Write(buf, binary.LittleEndian, []byte("h"))
-	assert.Panics(func() {
+	prngtest.Panics(t, func() {
 		r1 := xorshift128plus.New(0)
 		r1.SetState(buf.Bytes())
 	})

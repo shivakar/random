@@ -2,6 +2,7 @@ package uniform_test
 
 import (
 	"fmt"
+	"math"
 	"math/rand"
 	"strings"
 	"testing"
@@ -15,11 +16,9 @@ import (
 	"github.com/shivakar/random/prng/xoroshiro128plus"
 	"github.com/shivakar/random/prng/xorshift1024star"
 	"github.com/shivakar/random/prng/xorshift128plus"
-	"github.com/stretchr/testify/assert"
 )
 
 func Test_Uniform_GetParams(t *testing.T) {
-	assert := assert.New(t)
 	data := [...]struct {
 		a float64
 		b float64
@@ -33,13 +32,16 @@ func Test_Uniform_GetParams(t *testing.T) {
 	for _, rec := range data {
 		d := uniform.New(r, rec.a, rec.b)
 		params := d.GetParams()
-		assert.Equal(rec.a, params[0])
-		assert.Equal(rec.b, params[1])
+		if want, got := rec.a, params[0]; got != want {
+			t.Errorf("params[0] = %v, want %v", got, want)
+		}
+		if want, got := rec.b, params[1]; got != want {
+			t.Errorf("params[1] = %v, want %v", got, want)
+		}
 	}
 }
 
 func Test_Uniform_CDF(t *testing.T) {
-	assert := assert.New(t)
 	data := [...]struct {
 		a float64
 		b float64
@@ -91,13 +93,14 @@ func Test_Uniform_CDF(t *testing.T) {
 	for _, rec := range data {
 		d := uniform.New(mt19937.New(0), rec.a, rec.b)
 		for i := range rec.x {
-			assert.InDelta(rec.c[i], d.CDF(rec.x[i]), float64(1e-10))
+			if want, got := rec.c[i], d.CDF(rec.x[i]); !(math.Abs(got-want) <= 1e-10) {
+				t.Errorf("CDF(%v) = %v, want %v", rec.x[i], got, want)
+			}
 		}
 	}
 }
 
 func Test_Uniform_PDF(t *testing.T) {
-	assert := assert.New(t)
 	data := [...]struct {
 		a float64
 		b float64
@@ -141,13 +144,14 @@ func Test_Uniform_PDF(t *testing.T) {
 	for _, rec := range data {
 		d := uniform.New(mt19937.New(0), rec.a, rec.b)
 		for i := range rec.x {
-			assert.InDelta(rec.c[i], d.PDF(rec.x[i]), float64(1e-10))
+			if want, got := rec.c[i], d.PDF(rec.x[i]); !(math.Abs(got-want) <= 1e-10) {
+				t.Errorf("PDF(%v) = %v, want %v", rec.x[i], got, want)
+			}
 		}
 	}
 }
 
 func Test_Uniform_Float64(t *testing.T) {
-	assert := assert.New(t)
 	engines := [...]struct {
 		r    prng.Engine
 		name string
@@ -162,7 +166,9 @@ func Test_Uniform_Float64(t *testing.T) {
 		d := uniform.New(engine.r, 0.0, 1.0)
 		_, pval := distribtest.KSTest(d)
 		// Significance level of 1%
-		assert.True(pval > 0.001, fmt.Sprintf("%s, pval:%.6f", engine.name, pval))
+		if !(pval > 0.001) {
+			t.Errorf("%s, pval:%.6f", engine.name, pval)
+		}
 	}
 }
 

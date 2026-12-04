@@ -5,12 +5,9 @@ import (
 	"testing"
 
 	"github.com/shivakar/random/distribution/internal/mathutils"
-	"github.com/stretchr/testify/assert"
 )
 
 func Test_PolyEval(t *testing.T) {
-	assert := assert.New(t)
-
 	/* The following examples are used as test:
 		f(x) = -2x^2 + 5x - 7; f(3) == -10
 	    f(x) = 3x^3 - 4x^2 + 2x + 9; f(-2) = -35
@@ -31,12 +28,13 @@ func Test_PolyEval(t *testing.T) {
 	}
 
 	for _, rec := range data {
-		assert.Equal(rec.fx, mathutils.PolyEval(rec.x, rec.coef))
+		if want, got := rec.fx, mathutils.PolyEval(rec.x, rec.coef); got != want {
+			t.Errorf("PolyEval(%v, %v) = %v, want %v", rec.x, rec.coef, got, want)
+		}
 	}
 }
 
 func Test_NormICDF(t *testing.T) {
-	assert := assert.New(t)
 	data := []struct {
 		x  float64
 		ix float64
@@ -57,7 +55,8 @@ func Test_NormICDF(t *testing.T) {
 	}
 
 	for _, v := range data {
-		r := mathutils.NormICDF(v.x)
-		assert.InDelta(v.ix, r, 1e-5)
+		if want, got := v.ix, mathutils.NormICDF(v.x); !(math.Abs(got-want) <= 1e-5) {
+			t.Errorf("NormICDF(%v) = %v, want %v", v.x, got, want)
+		}
 	}
 }
