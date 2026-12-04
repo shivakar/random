@@ -21,12 +21,4 @@ jobs:
         run: go build -v ./...
 
       - name: Test
-        run: go test -v -race -covermode=atomic -coverprofile=coverprofile.out ./...
-
-      - name: Install Goveralls
-        run: go install github.com/mattn/goveralls@latest
-
-      - name: Send Coverage
-        env:
-          COVERALLS_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: goveralls -coverprofile=coverprofile.out -service=github
+        run: go test -v -race -cover ./...
