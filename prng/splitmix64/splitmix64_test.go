@@ -135,6 +135,28 @@ func Benchmark_SplitMix64_Float64(b *testing.B) {
 func Benchmark_SplitMix64_Float64OO(b *testing.B) {
 	rng := splitmix64.New(0)
 	for i := 0; i < b.N; i++ {
-		_ = rng.Float64()
+		_ = rng.Float64OO()
+	}
+}
+
+func Benchmark_SplitMix64_Seed(b *testing.B) {
+	rng := splitmix64.New(1)
+	for i := 0; i < b.N; i++ {
+		rng.Seed(uint64(i) + 1)
+	}
+}
+
+func Benchmark_SplitMix64_GetState(b *testing.B) {
+	rng := splitmix64.New(1)
+	for i := 0; i < b.N; i++ {
+		_ = rng.GetState()
+	}
+}
+
+func Benchmark_SplitMix64_SetState(b *testing.B) {
+	rng := splitmix64.New(1)
+	state := rng.GetState()
+	for i := 0; i < b.N; i++ {
+		rng.SetState(state)
 	}
 }

@@ -201,6 +201,33 @@ func Benchmark_Cauchy_Xorshift1024Star_Float64(b *testing.B) {
 	}
 }
 
+// Sinks keep the compiler from removing calls whose results are unused
+var (
+	sink    float64
+	sinkNew *cauchy.Cauchy
+)
+
+func Benchmark_Cauchy_New(b *testing.B) {
+	r := mt19937.New(1)
+	for i := 0; i < b.N; i++ {
+		sinkNew = cauchy.New(r, 0.0, 1.0)
+	}
+}
+
+func Benchmark_Cauchy_PDF(b *testing.B) {
+	d := cauchy.New(mt19937.New(1), 0.0, 1.0)
+	for i := 0; i < b.N; i++ {
+		sink = d.PDF(float64(i%64) * 0.125)
+	}
+}
+
+func Benchmark_Cauchy_CDF(b *testing.B) {
+	d := cauchy.New(mt19937.New(1), 0.0, 1.0)
+	for i := 0; i < b.N; i++ {
+		sink = d.CDF(float64(i%64) * 0.125)
+	}
+}
+
 // Example - Cauchy Distribution
 func ExampleCauchy() {
 	n := normal.New(xorshift128plus.New(20170611), 5.0, 0.5)

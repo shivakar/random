@@ -150,3 +150,25 @@ func Benchmark_MT19937_Float64OO(b *testing.B) {
 		_ = rng.Float64OO()
 	}
 }
+
+func Benchmark_MT19937_Seed(b *testing.B) {
+	rng := mt19937.New(1)
+	for i := 0; i < b.N; i++ {
+		rng.Seed(uint64(i) + 1)
+	}
+}
+
+func Benchmark_MT19937_GetState(b *testing.B) {
+	rng := mt19937.New(1)
+	for i := 0; i < b.N; i++ {
+		_ = rng.GetState()
+	}
+}
+
+func Benchmark_MT19937_SetState(b *testing.B) {
+	rng := mt19937.New(1)
+	state := rng.GetState()
+	for i := 0; i < b.N; i++ {
+		rng.SetState(state)
+	}
+}

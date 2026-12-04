@@ -243,6 +243,33 @@ func Benchmark_Normal_Xorshift1024Star_Float64(b *testing.B) {
 	}
 }
 
+// Sinks keep the compiler from removing calls whose results are unused
+var (
+	sink    float64
+	sinkNew *normal.Normal
+)
+
+func Benchmark_Normal_New(b *testing.B) {
+	r := mt19937.New(1)
+	for i := 0; i < b.N; i++ {
+		sinkNew = normal.New(r, 0.0, 1.0)
+	}
+}
+
+func Benchmark_Normal_PDF(b *testing.B) {
+	d := normal.New(mt19937.New(1), 0.0, 1.0)
+	for i := 0; i < b.N; i++ {
+		sink = d.PDF(float64(i%64) * 0.125)
+	}
+}
+
+func Benchmark_Normal_CDF(b *testing.B) {
+	d := normal.New(mt19937.New(1), 0.0, 1.0)
+	for i := 0; i < b.N; i++ {
+		sink = d.CDF(float64(i%64) * 0.125)
+	}
+}
+
 // Example - Normal Distribution
 func ExampleNormal() {
 	// Example based on

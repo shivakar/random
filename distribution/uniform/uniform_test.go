@@ -218,6 +218,33 @@ func Benchmark_Uniform_Xorshift1024Star_Float64(b *testing.B) {
 	}
 }
 
+// Sinks keep the compiler from removing calls whose results are unused
+var (
+	sink    float64
+	sinkNew *uniform.Uniform
+)
+
+func Benchmark_Uniform_New(b *testing.B) {
+	r := mt19937.New(1)
+	for i := 0; i < b.N; i++ {
+		sinkNew = uniform.New(r, 0.0, 8.0)
+	}
+}
+
+func Benchmark_Uniform_PDF(b *testing.B) {
+	d := uniform.New(mt19937.New(1), 0.0, 8.0)
+	for i := 0; i < b.N; i++ {
+		sink = d.PDF(float64(i%64) * 0.125)
+	}
+}
+
+func Benchmark_Uniform_CDF(b *testing.B) {
+	d := uniform.New(mt19937.New(1), 0.0, 8.0)
+	for i := 0; i < b.N; i++ {
+		sink = d.CDF(float64(i%64) * 0.125)
+	}
+}
+
 // Example - Uniform Distribution
 func ExampleUniform() {
 	// Example based on
