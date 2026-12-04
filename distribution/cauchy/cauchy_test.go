@@ -17,11 +17,9 @@ import (
 	"github.com/shivakar/random/prng/xoroshiro128plus"
 	"github.com/shivakar/random/prng/xorshift1024star"
 	"github.com/shivakar/random/prng/xorshift128plus"
-	"github.com/stretchr/testify/assert"
 )
 
 func Test_Cauchy_GetParams(t *testing.T) {
-	assert := assert.New(t)
 	data := [...]struct {
 		l float64
 		s float64
@@ -35,13 +33,16 @@ func Test_Cauchy_GetParams(t *testing.T) {
 	for _, rec := range data {
 		d := cauchy.New(r, rec.l, rec.s)
 		params := d.GetParams()
-		assert.Equal(rec.l, params[0])
-		assert.Equal(rec.s, params[1])
+		if want, got := rec.l, params[0]; got != want {
+			t.Errorf("params[0] = %v, want %v", got, want)
+		}
+		if want, got := rec.s, params[1]; got != want {
+			t.Errorf("params[1] = %v, want %v", got, want)
+		}
 	}
 }
 
 func Test_Cauchy_PDF(t *testing.T) {
-	assert := assert.New(t)
 	data := [...]struct {
 		l float64
 		s float64
@@ -73,13 +74,14 @@ func Test_Cauchy_PDF(t *testing.T) {
 	for _, rec := range data {
 		d := cauchy.New(xorshift128plus.New(0), rec.l, rec.s)
 		for i := range rec.x {
-			assert.InDelta(rec.c[i], d.PDF(rec.x[i]), float64(1e-12))
+			if want, got := rec.c[i], d.PDF(rec.x[i]); !(math.Abs(got-want) <= 1e-12) {
+				t.Errorf("PDF(%v) = %v, want %v", rec.x[i], got, want)
+			}
 		}
 	}
 }
 
 func Test_Cauchy_CDF(t *testing.T) {
-	assert := assert.New(t)
 	data := [...]struct {
 		l float64
 		s float64
@@ -111,13 +113,14 @@ func Test_Cauchy_CDF(t *testing.T) {
 	for _, rec := range data {
 		d := cauchy.New(xorshift1024star.New(0), rec.l, rec.s)
 		for i := range rec.x {
-			assert.InDelta(rec.c[i], d.CDF(rec.x[i]), float64(1e-12))
+			if want, got := rec.c[i], d.CDF(rec.x[i]); !(math.Abs(got-want) <= 1e-12) {
+				t.Errorf("CDF(%v) = %v, want %v", rec.x[i], got, want)
+			}
 		}
 	}
 }
 
 func Test_Cauchy_Float64(t *testing.T) {
-	assert := assert.New(t)
 	engines := [...]struct {
 		r    prng.Engine
 		name string
@@ -144,8 +147,10 @@ func Test_Cauchy_Float64(t *testing.T) {
 			d := cauchy.New(engine.r, rec.l, rec.s)
 
 			_, pval := distribtest.KSTest(d)
-			assert.True(pval > 0.001, fmt.Sprintf("%s, pval:%.6f for (%.6f, %.6f)",
-				engine.name, pval, rec.l, rec.s))
+			if !(pval > 0.001) {
+				t.Errorf("%s, pval:%.6f for (%.6f, %.6f)",
+					engine.name, pval, rec.l, rec.s)
+			}
 
 		}
 	}

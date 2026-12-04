@@ -5,6 +5,7 @@ import (
 	"bufio"
 	"flag"
 	"log"
+	"math"
 	"os"
 	"path/filepath"
 	"strconv"
@@ -12,7 +13,6 @@ import (
 	"testing"
 
 	"github.com/shivakar/random/prng"
-	"github.com/stretchr/testify/assert"
 )
 
 // fileinfo struct contains metadata about a PRNG draws file
@@ -59,8 +59,10 @@ func GetDataFiles(dataDir string, pattern string) []string {
 
 // CompareDraws compares output of an Engine against expected output
 func CompareDraws(t *testing.T, e prng.Engine, datafiles []string, longTest bool) {
-	assert := assert.New(t)
-	assert.NotZero(len(datafiles))
+	if len(datafiles) == 0 {
+		t.Error("no data files found")
+	}
+	const tol = 1e-15
 	for _, filename := range datafiles {
 		finfo := new(fileinfo)
 		finfo.parse(filename)
@@ -91,13 +93,19 @@ func CompareDraws(t *testing.T, e prng.Engine, datafiles []string, longTest bool
 			switch finfo.function {
 			case "uint64":
 				v, _ := strconv.ParseUint(s.Text(), 10, 64)
-				assert.Equal(v, e.Uint64())
+				if want, got := v, e.Uint64(); got != want {
+					t.Errorf("%s: Uint64() = %v, want %v", filename, got, want)
+				}
 			case "float64":
 				v, _ := strconv.ParseFloat(s.Text(), 64)
-				assert.InDelta(v, e.Float64(), float64(1e-15))
+				if want, got := v, e.Float64(); !(math.Abs(got-want) <= tol) {
+					t.Errorf("%s: Float64() = %v, want %v", filename, got, want)
+				}
 			case "float64oo":
 				v, _ := strconv.ParseFloat(s.Text(), 64)
-				assert.InDelta(v, e.Float64OO(), float64(1e-15))
+				if want, got := v, e.Float64OO(); !(math.Abs(got-want) <= tol) {
+					t.Errorf("%s: Float64OO() = %v, want %v", filename, got, want)
+				}
 			}
 		}
 	}
@@ -116,4 +124,15 @@ func ParseCommandLine() (longTest bool) {
 
 	}
 	return longTest
+}
+
+// Panics reports a test error if f does not panic
+func Panics(t *testing.T, f func()) {
+	t.Helper()
+	defer func() {
+		if recover() == nil {
+			t.Error("expected a panic, got none")
+		}
+	}()
+	f()
 }
