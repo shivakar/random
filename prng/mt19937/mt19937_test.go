@@ -130,24 +130,32 @@ func Test_MT19937_Float64OO(t *testing.T) {
 	prngtest.CompareDraws(t, e, filenames, longTest)
 }
 
+// Benchmark results go to package-level sinks so the compiler cannot drop
+// the work as unused
+var (
+	sinkU uint64
+	sinkF float64
+	sinkB []byte
+)
+
 // Benchmarks
 func Benchmark_MT19937_Uint64(b *testing.B) {
 	rng := mt19937.New(0)
 	for i := 0; i < b.N; i++ {
-		_ = rng.Uint64()
+		sinkU = rng.Uint64()
 	}
 }
 
 func Benchmark_MT19937_Float64(b *testing.B) {
 	rng := mt19937.New(0)
 	for i := 0; i < b.N; i++ {
-		_ = rng.Float64()
+		sinkF = rng.Float64()
 	}
 }
 func Benchmark_MT19937_Float64OO(b *testing.B) {
 	rng := mt19937.New(0)
 	for i := 0; i < b.N; i++ {
-		_ = rng.Float64OO()
+		sinkF = rng.Float64OO()
 	}
 }
 
@@ -161,7 +169,7 @@ func Benchmark_MT19937_Seed(b *testing.B) {
 func Benchmark_MT19937_GetState(b *testing.B) {
 	rng := mt19937.New(1)
 	for i := 0; i < b.N; i++ {
-		_ = rng.GetState()
+		sinkB = rng.GetState()
 	}
 }
 

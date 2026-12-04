@@ -172,6 +172,13 @@ func Test_Uniform_Float64(t *testing.T) {
 	}
 }
 
+// Benchmark results go to package-level sinks so the compiler cannot drop
+// the work as unused
+var (
+	sinkF   float64
+	sinkNew *uniform.Uniform
+)
+
 // Benchmarks
 
 func Benchmark_BuiltInPRNG_Float64(b *testing.B) {
@@ -179,50 +186,44 @@ func Benchmark_BuiltInPRNG_Float64(b *testing.B) {
 	x := 0.0
 	y := 1.0
 	for i := 0; i < b.N; i++ {
-		_ = x + (y-x)*d.Float64()
+		sinkF = x + (y-x)*d.Float64()
 	}
 }
 
 func Benchmark_Uniform_MT19937_Float64(b *testing.B) {
 	d := uniform.New(mt19937.New(0), 0.0, 1.0)
 	for i := 0; i < b.N; i++ {
-		_ = d.Float64()
+		sinkF = d.Float64()
 	}
 }
 
 func Benchmark_Uniform_SplitMix64_Float64(b *testing.B) {
 	d := uniform.New(splitmix64.New(0), 0.0, 1.0)
 	for i := 0; i < b.N; i++ {
-		_ = d.Float64()
+		sinkF = d.Float64()
 	}
 }
 
 func Benchmark_Uniform_Xoroshiro128Plus_Float64(b *testing.B) {
 	d := uniform.New(xoroshiro128plus.New(0), 0.0, 1.0)
 	for i := 0; i < b.N; i++ {
-		_ = d.Float64()
+		sinkF = d.Float64()
 	}
 }
 
 func Benchmark_Uniform_Xorshift128Plus_Float64(b *testing.B) {
 	d := uniform.New(xorshift128plus.New(0), 0.0, 1.0)
 	for i := 0; i < b.N; i++ {
-		_ = d.Float64()
+		sinkF = d.Float64()
 	}
 }
 
 func Benchmark_Uniform_Xorshift1024Star_Float64(b *testing.B) {
 	d := uniform.New(xorshift1024star.New(0), 0.0, 1.0)
 	for i := 0; i < b.N; i++ {
-		_ = d.Float64()
+		sinkF = d.Float64()
 	}
 }
-
-// Sinks keep the compiler from removing calls whose results are unused
-var (
-	sink    float64
-	sinkNew *uniform.Uniform
-)
 
 func Benchmark_Uniform_New(b *testing.B) {
 	r := mt19937.New(1)
@@ -234,14 +235,14 @@ func Benchmark_Uniform_New(b *testing.B) {
 func Benchmark_Uniform_PDF(b *testing.B) {
 	d := uniform.New(mt19937.New(1), 0.0, 8.0)
 	for i := 0; i < b.N; i++ {
-		sink = d.PDF(float64(i%64) * 0.125)
+		sinkF = d.PDF(float64(i%64) * 0.125)
 	}
 }
 
 func Benchmark_Uniform_CDF(b *testing.B) {
 	d := uniform.New(mt19937.New(1), 0.0, 8.0)
 	for i := 0; i < b.N; i++ {
-		sink = d.CDF(float64(i%64) * 0.125)
+		sinkF = d.CDF(float64(i%64) * 0.125)
 	}
 }
 

@@ -180,56 +180,57 @@ func Test_LogNormal_Float64(t *testing.T) {
 	}
 }
 
+// Benchmark results go to package-level sinks so the compiler cannot drop
+// the work as unused
+var (
+	sinkF   float64
+	sinkNew *lognormal.LogNormal
+)
+
 // Benchmarks
 func Benchmark_BuiltInPRNG_LogNormFloat64(b *testing.B) {
 	d := rand.New(rand.NewSource(time.Now().UnixNano()))
 	x := 0.0
 	y := 1.0
 	for i := 0; i < b.N; i++ {
-		_ = math.Exp(x + (y-x)*d.NormFloat64())
+		sinkF = math.Exp(x + (y-x)*d.NormFloat64())
 	}
 }
 
 func Benchmark_LogNormal_MT19937_Float64(b *testing.B) {
 	d := lognormal.New(mt19937.New(0), 0.0, 1.0)
 	for i := 0; i < b.N; i++ {
-		_ = d.Float64()
+		sinkF = d.Float64()
 	}
 }
 
 func Benchmark_LogNormal_SplitMix64_Float64(b *testing.B) {
 	d := lognormal.New(splitmix64.New(0), 0.0, 1.0)
 	for i := 0; i < b.N; i++ {
-		_ = d.Float64()
+		sinkF = d.Float64()
 	}
 }
 
 func Benchmark_LogNormal_Xoroshiro128Plus_Float64(b *testing.B) {
 	d := lognormal.New(xoroshiro128plus.New(0), 0.0, 1.0)
 	for i := 0; i < b.N; i++ {
-		_ = d.Float64()
+		sinkF = d.Float64()
 	}
 }
 
 func Benchmark_LogNormal_Xorshift128Plus_Float64(b *testing.B) {
 	d := lognormal.New(xorshift128plus.New(0), 0.0, 1.0)
 	for i := 0; i < b.N; i++ {
-		_ = d.Float64()
+		sinkF = d.Float64()
 	}
 }
 
 func Benchmark_LogNormal_Xorshift1024Star_Float64(b *testing.B) {
 	d := lognormal.New(xorshift1024star.New(0), 0.0, 1.0)
 	for i := 0; i < b.N; i++ {
-		_ = d.Float64()
+		sinkF = d.Float64()
 	}
 }
-
-// Sinks keep the compiler from removing calls whose results are unused
-var (
-	sink    float64
-	sinkNew *lognormal.LogNormal
-)
 
 func Benchmark_LogNormal_New(b *testing.B) {
 	r := mt19937.New(1)
@@ -241,14 +242,14 @@ func Benchmark_LogNormal_New(b *testing.B) {
 func Benchmark_LogNormal_PDF(b *testing.B) {
 	d := lognormal.New(mt19937.New(1), 0.0, 1.0)
 	for i := 0; i < b.N; i++ {
-		sink = d.PDF(float64(i%64) * 0.125)
+		sinkF = d.PDF(float64(i%64) * 0.125)
 	}
 }
 
 func Benchmark_LogNormal_CDF(b *testing.B) {
 	d := lognormal.New(mt19937.New(1), 0.0, 1.0)
 	for i := 0; i < b.N; i++ {
-		sink = d.CDF(float64(i%64) * 0.125)
+		sinkF = d.CDF(float64(i%64) * 0.125)
 	}
 }
 
