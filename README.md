@@ -1,6 +1,9 @@
 [![Build Status](https://github.com/shivakar/random/actions/workflows/main.yml/badge.svg?branch=main)](https://github.com/shivakar/random/actions/workflows/main.yml?branch=main)
 
 # random
+
+> **Archived.** This repository is no longer maintained and is kept for reference only. Use [`math/rand/v2`](https://pkg.go.dev/math/rand/v2) for general-purpose random numbers, [gonum `mathext/prng`](https://pkg.go.dev/gonum.org/v1/gonum/mathext/prng) for MT19937-64, SplitMix64 and the xoshiro256 family, and [gonum `stat/distuv`](https://pkg.go.dev/gonum.org/v1/gonum/stat/distuv) for probability distributions. The xorshift128+, xorshift1024* and xoroshiro128+ generators here have been superseded by their author's xoshiro256 family.
+
 Package random implements pseudo-random number generators and random variate generators.
 
 ## Installation
