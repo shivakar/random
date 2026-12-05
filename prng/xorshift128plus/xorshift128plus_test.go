@@ -126,24 +126,54 @@ func Test_Xorshift128Plus_Float64OO(t *testing.T) {
 	prngtest.CompareDraws(t, e, filenames, longTest)
 }
 
+// Benchmark results go to package-level sinks so the compiler cannot drop
+// the work as unused
+var (
+	sinkU uint64
+	sinkF float64
+	sinkB []byte
+)
+
 // Benchmarks
 func Benchmark_Xorshift128Plus_Uint64(b *testing.B) {
 	rng := xorshift128plus.New(0)
 	for i := 0; i < b.N; i++ {
-		_ = rng.Uint64()
+		sinkU = rng.Uint64()
 	}
 }
 
 func Benchmark_Xorshift128Plus_Float64(b *testing.B) {
 	rng := xorshift128plus.New(0)
 	for i := 0; i < b.N; i++ {
-		_ = rng.Float64()
+		sinkF = rng.Float64()
 	}
 }
 
 func Benchmark_Xorshift128Plus_Float64OO(b *testing.B) {
 	rng := xorshift128plus.New(0)
 	for i := 0; i < b.N; i++ {
-		_ = rng.Float64()
+		sinkF = rng.Float64OO()
+	}
+}
+
+func Benchmark_Xorshift128Plus_Seed(b *testing.B) {
+	rng := xorshift128plus.New(1)
+	for i := 0; i < b.N; i++ {
+		rng.Seed(uint64(i) + 1)
+	}
+}
+
+func Benchmark_Xorshift128Plus_GetState(b *testing.B) {
+	rng := xorshift128plus.New(1)
+	for i := 0; i < b.N; i++ {
+		sinkB = rng.GetState()
+	}
+}
+
+func Benchmark_Xorshift128Plus_SetState(b *testing.B) {
+	rng := xorshift128plus.New(1)
+	state := rng.GetState()
+	for i := 0; i < b.N; i++ {
+		rng.SetState(state)
 	}
 }

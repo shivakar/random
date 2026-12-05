@@ -198,48 +198,76 @@ func Test_Normal_Float64(t *testing.T) {
 	}
 }
 
+// Benchmark results go to package-level sinks so the compiler cannot drop
+// the work as unused
+var (
+	sinkF   float64
+	sinkNew *normal.Normal
+)
+
 // Benchmarks
 func Benchmark_BuiltInPRNG_NormFloat64(b *testing.B) {
 	d := rand.New(rand.NewSource(time.Now().UnixNano()))
 	x := 0.0
 	y := 1.0
 	for i := 0; i < b.N; i++ {
-		_ = x + (y-x)*d.NormFloat64()
+		sinkF = x + (y-x)*d.NormFloat64()
 	}
 }
 
 func Benchmark_Normal_MT19937_Float64(b *testing.B) {
 	d := normal.New(mt19937.New(0), 0.0, 1.0)
 	for i := 0; i < b.N; i++ {
-		_ = d.Float64()
+		sinkF = d.Float64()
 	}
 }
 
 func Benchmark_Normal_SplitMix64_Float64(b *testing.B) {
 	d := normal.New(splitmix64.New(0), 0.0, 1.0)
 	for i := 0; i < b.N; i++ {
-		_ = d.Float64()
+		sinkF = d.Float64()
 	}
 }
 
 func Benchmark_Normal_Xoroshiro128Plus_Float64(b *testing.B) {
 	d := normal.New(xoroshiro128plus.New(0), 0.0, 1.0)
 	for i := 0; i < b.N; i++ {
-		_ = d.Float64()
+		sinkF = d.Float64()
 	}
 }
 
 func Benchmark_Normal_Xorshift128Plus_Float64(b *testing.B) {
 	d := normal.New(xorshift128plus.New(0), 0.0, 1.0)
 	for i := 0; i < b.N; i++ {
-		_ = d.Float64()
+		sinkF = d.Float64()
 	}
 }
 
 func Benchmark_Normal_Xorshift1024Star_Float64(b *testing.B) {
 	d := normal.New(xorshift1024star.New(0), 0.0, 1.0)
 	for i := 0; i < b.N; i++ {
-		_ = d.Float64()
+		sinkF = d.Float64()
+	}
+}
+
+func Benchmark_Normal_New(b *testing.B) {
+	r := mt19937.New(1)
+	for i := 0; i < b.N; i++ {
+		sinkNew = normal.New(r, 0.0, 1.0)
+	}
+}
+
+func Benchmark_Normal_PDF(b *testing.B) {
+	d := normal.New(mt19937.New(1), 0.0, 1.0)
+	for i := 0; i < b.N; i++ {
+		sinkF = d.PDF(float64(i%64) * 0.125)
+	}
+}
+
+func Benchmark_Normal_CDF(b *testing.B) {
+	d := normal.New(mt19937.New(1), 0.0, 1.0)
+	for i := 0; i < b.N; i++ {
+		sinkF = d.CDF(float64(i%64) * 0.125)
 	}
 }
 

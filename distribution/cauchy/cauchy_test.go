@@ -156,48 +156,76 @@ func Test_Cauchy_Float64(t *testing.T) {
 	}
 }
 
+// Benchmark results go to package-level sinks so the compiler cannot drop
+// the work as unused
+var (
+	sinkF   float64
+	sinkNew *cauchy.Cauchy
+)
+
 // Benchmarks
 func Benchmark_BuiltInPRNG_CauchyFloat64(b *testing.B) {
 	d := rand.New(rand.NewSource(time.Now().UnixNano()))
 	x := 0.0
 	y := 1.0
 	for i := 0; i < b.N; i++ {
-		_ = x + y*math.Tan(math.Pi*(d.Float64()-0.5))
+		sinkF = x + y*math.Tan(math.Pi*(d.Float64()-0.5))
 	}
 }
 
 func Benchmark_Cauchy_MT19937_Float64(b *testing.B) {
 	d := cauchy.New(mt19937.New(0), 0.0, 1.0)
 	for i := 0; i < b.N; i++ {
-		_ = d.Float64()
+		sinkF = d.Float64()
 	}
 }
 
 func Benchmark_Cauchy_SplitMix64_Float64(b *testing.B) {
 	d := cauchy.New(splitmix64.New(0), 0.0, 1.0)
 	for i := 0; i < b.N; i++ {
-		_ = d.Float64()
+		sinkF = d.Float64()
 	}
 }
 
 func Benchmark_Cauchy_Xoroshiro128Plus_Float64(b *testing.B) {
 	d := cauchy.New(xoroshiro128plus.New(0), 0.0, 1.0)
 	for i := 0; i < b.N; i++ {
-		_ = d.Float64()
+		sinkF = d.Float64()
 	}
 }
 
 func Benchmark_Cauchy_Xorshift128Plus_Float64(b *testing.B) {
 	d := cauchy.New(xorshift128plus.New(0), 0.0, 1.0)
 	for i := 0; i < b.N; i++ {
-		_ = d.Float64()
+		sinkF = d.Float64()
 	}
 }
 
 func Benchmark_Cauchy_Xorshift1024Star_Float64(b *testing.B) {
 	d := cauchy.New(xorshift1024star.New(0), 0.0, 1.0)
 	for i := 0; i < b.N; i++ {
-		_ = d.Float64()
+		sinkF = d.Float64()
+	}
+}
+
+func Benchmark_Cauchy_New(b *testing.B) {
+	r := mt19937.New(1)
+	for i := 0; i < b.N; i++ {
+		sinkNew = cauchy.New(r, 0.0, 1.0)
+	}
+}
+
+func Benchmark_Cauchy_PDF(b *testing.B) {
+	d := cauchy.New(mt19937.New(1), 0.0, 1.0)
+	for i := 0; i < b.N; i++ {
+		sinkF = d.PDF(float64(i%64) * 0.125)
+	}
+}
+
+func Benchmark_Cauchy_CDF(b *testing.B) {
+	d := cauchy.New(mt19937.New(1), 0.0, 1.0)
+	for i := 0; i < b.N; i++ {
+		sinkF = d.CDF(float64(i%64) * 0.125)
 	}
 }
 
